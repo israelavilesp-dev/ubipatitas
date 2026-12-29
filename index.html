@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbiPatitas — Ficha de Mascota</title>
+  <!-- Cliente oficial de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #14a892;
+      --primary-dark: #0e7d6c;
+      --danger: #d93025;
+      --danger-bg: #fdecea;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #e1e7e5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 440px; }
+
+    .header { text-align: center; margin-bottom: 16px; }
+    .brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .tagline { font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+    .card { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+
+    .status-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 14px; }
+    .status-home { background: #e6f6f3; color: var(--primary-dark); }
+    .status-lost { background: var(--danger-bg); color: var(--danger); }
+
+    .pet-photo { width: 100%; height: 240px; object-fit: cover; border-radius: 14px; background: #e9efed; margin-bottom: 14px; display: block; }
+    .pet-name { font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; }
+    .pet-qr { font-size: 0.85rem; color: var(--muted); font-family: monospace; margin-bottom: 14px; }
+
+    .info-row { padding: 10px 0; border-top: 1px solid var(--border); font-size: 0.92rem; }
+    .info-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 2px; }
+
+    .alert-box { background: var(--danger-bg); border: 1px solid #f5c2be; color: #8c1d18; padding: 12px; border-radius: 12px; font-size: 0.85rem; margin: 14px 0; line-height: 1.4; }
+    .safe-note { background: #e6f6f3; border: 1px solid #bfe8e0; color: #0b5d51; padding: 12px; border-radius: 12px; font-size: 0.82rem; margin: 14px 0; line-height: 1.4; }
+
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 10px; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; padding: 10px; margin-top: 14px; }
+
+    .form-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    textarea, input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; margin-top: 6px; margin-bottom: 10px; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+
+    .search-box { display: flex; gap: 8px; margin-top: 12px; }
+    .search-box input { margin: 0; }
+    .search-box button { width: auto; padding: 0 18px; margin: 0; }
+
+    .hidden { display: none !important; }
+    .msg-feedback { font-size: 0.85rem; margin-top: 10px; padding: 10px; border-radius: 10px; text-align: center; }
+    .msg-ok { background: #e6f6f3; color: var(--primary-dark); }
+    .msg-err { background: var(--danger-bg); color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">UbiPatitas</div>
+      <div class="tagline">ID • Cuidado • Rescate</div>
+    </div>
+
+    <!-- Pantalla de carga -->
+    <div id="loadingCard" class="card" style="text-align:center;">
+      <p style="color:var(--muted);">Cargando ficha...</p>
+    </div>
+
+    <!-- Pantalla cuando no se ha escaneado un QR o se busca manualmente -->
+    <div id="homeCard" class="card hidden">
+      <h2 style="font-size:1.2rem; margin-bottom:6px;">Consulta una plaquita</h2>
+      <p style="font-size:0.88rem; color:var(--muted); line-height:1.4;">
+        Escanea el código QR de la plaquita o escribe el folio de respaldo (ejemplo: <strong>UP-48291-MX</strong>).
+      </p>
+      <div class="search-box">
+        <input type="text" id="qrInput" placeholder="Ej. UP-48291-MX" />
+        <button class="btn btn-primary" onclick="buscarManual()">Buscar</button>
+      </div>
+      <div id="searchMsg" class="msg-feedback msg-err hidden"></div>
+    </div>
+
+    <!-- Ficha pública de la mascota -->
+    <div id="petCard" class="card hidden">
+      <div id="statusBadge" class="status-badge"></div>
+      <img id="petPhoto" class="pet-photo" src="" alt="Foto de mascota" />
+      <div id="petName" class="pet-name"></div>
+      <div id="petQr" class="pet-qr"></div>
+
+      <div class="info-row">
+        <div class="info-label">Especie / Detalle</div>
+        <div id="petSpecies"></div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">Edad</div>
+        <div id="petAge"></div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">Señas particulares</div>
+        <div id="petMarks"></div>
+      </div>
+      <div id="zoneRow" class="info-row hidden">
+        <div class="info-label">Zona de referencia</div>
+        <div id="petZone"></div>
+      </div>
+      <div id="messageRow" class="info-row hidden">
+        <div class="info-label">Mensaje del dueño</div>
+        <div id="petHomeMsg"></div>
+      </div>
+
+      <!-- Aviso cuando está EN CASA -->
+      <div id="atHomeNote" class="safe-note hidden">
+        Por privacidad, los datos de contacto y ubicación permanecen ocultos mientras esta mascota está reportada <strong>En casa</strong>.
+      </div>
+
+      <!-- Alerta y botón cuando está PERDIDO -->
+      <div id="lostSection" class="hidden">
+        <div class="alert-box">
+          <strong>¡Esta mascota está reportada como perdida!</strong><br />
+          Por seguridad anti-extorsión, nunca entregues dinero ni datos bancarios por adelantado. Envía un aviso seguro al dueño.
+        </div>
+        <button class="btn btn-danger" onclick="toggleSightingForm()">Avisar al dueño</button>
+
+        <div id="sightingForm" class="form-box hidden">
+          <label for="finderMsg">¿Dónde y cómo la viste? *</label>
+          <textarea id="finderMsg" rows="3" placeholder="Ej. La vi tranquila cerca del parque principal..."></textarea>
+          <label for="finderPhone">Tu teléfono o WhatsApp (opcional, solo lo verá el dueño)</label>
+          <input type="tel" id="finderPhone" placeholder="Ej. 55 1234 5678" />
+          <button class="btn btn-primary" onclick="enviarAviso()">Enviar aviso seguro</button>
+          <div id="sightingFeedback" class="msg-feedback hidden"></div>
+        </div>
+      </div>
+
+      <!-- Botón anti-fraude -->
+      <button class="btn btn-outline" onclick="reportarFicha()">Reportar ficha por uso indebido</button>
+      <div id="flagFeedback" class="msg-feedback hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    // =================================================================
+    // PEGA AQUÍ TUS DOS LLAVES DE SUPABASE (mantén las comillas)
+    // =================================================================
+    const SUPABASE_URL = 'https://gkwtuxdcrfobsnhhboxu.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let currentPet = null;
+
+    // Lee el parámetro ?id=... de la URL
+    const params = new URLSearchParams(window.location.search);
+    const petQrParam = params.get('id');
+
+    async function iniciar() {
+      if (!petQrParam) {
+        mostrarPantalla('homeCard');
+        return;
+      }
+      await cargarMascota(petQrParam.trim());
+    }
+
+    function mostrarPantalla(id) {
+      ['loadingCard', 'homeCard', 'petCard'].forEach(el => {
+        document.getElementById(el).classList.toggle('hidden', el !== id);
+      });
+    }
+
+    function buscarManual() {
+      const val = document.getElementById('qrInput').value.trim();
+      if (!val) return;
+      window.location.search = '?id=' + encodeURIComponent(val);
+    }
+
+    async function cargarMascota(qrCode) {
+      mostrarPantalla('loadingCard');
+      const { data, error } = await db
+        .from('pets')
+        .select('id, qr_code, status, contact_mode, photo_url, name, species, species_detail, age_text, marks, home_message, reference_zone')
+        .eq('qr_code', qrCode)
+        .maybeSingle();
+
+      if (error || !data) {
+        mostrarPantalla('homeCard');
+        const msg = document.getElementById('searchMsg');
+        msg.textContent = 'No encontramos una ficha activa con el folio "' + qrCode + '".';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      currentPet = data;
+      renderizarFicha(data);
+      mostrarPantalla('petCard');
+    }
+
+    function renderizarFicha(pet) {
+      const badge = document.getElementById('statusBadge');
+      const isLost = pet.status === 'lost';
+      badge.textContent = isLost ? 'PERDIDO' : 'En casa';
+      badge.className = 'status-badge ' + (isLost ? 'status-lost' : 'status-home');
+
+      const img = document.getElementById('petPhoto');
+      if (pet.photo_url) {
+        img.src = pet.photo_url;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+
+      document.getElementById('petName').textContent = pet.name;
+      document.getElementById('petQr').textContent = 'Folio: ' + pet.qr_code;
+      document.getElementById('petSpecies').textContent = pet.species + (pet.species_detail ? ' — ' + pet.species_detail : '');
+      document.getElementById('petAge').textContent = pet.age_text || 'No especificada';
+      document.getElementById('petMarks').textContent = pet.marks || 'Sin señas registradas';
+
+      if (pet.reference_zone) {
+        document.getElementById('petZone').textContent = pet.reference_zone;
+        document.getElementById('zoneRow').classList.remove('hidden');
+      } else {
+        document.getElementById('zoneRow').classList.add('hidden');
+      }
+
+      if (pet.home_message && !isLost) {
+        document.getElementById('petHomeMsg').textContent = pet.home_message;
+        document.getElementById('messageRow').classList.remove('hidden');
+      } else {
+        document.getElementById('messageRow').classList.add('hidden');
+      }
+
+      document.getElementById('atHomeNote').classList.toggle('hidden', isLost);
+      document.getElementById('lostSection').classList.toggle('hidden', !isLost);
+    }
+
+    function toggleSightingForm() {
+      document.getElementById('sightingForm').classList.toggle('hidden');
+    }
+
+    async function enviarAviso() {
+      if (!currentPet) return;
+      const message = document.getElementById('finderMsg').value.trim();
+      const phone = document.getElementById('finderPhone').value.trim();
+      const fb = document.getElementById('sightingFeedback');
+
+      if (!message) {
+        fb.textContent = 'Por favor escribe un breve mensaje antes de enviar.';
+        fb.className = 'msg-feedback msg-err';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const { error } = await db.from('sighting_reports').insert({
+        pet_id: currentPet.id,
+        message: message,
+        finder_phone: phone || null
+      });
+
+      if (error) {
+        fb.textContent = 'No se pudo enviar el aviso. Verifica que la ficha siga en modo Perdido.';
+        fb.className = 'msg-feedback msg-err';
+      } else {
+        fb.textContent = '¡Gracias! Tu aviso fue enviado de forma segura al dueño.';
+        fb.className = 'msg-feedback msg-ok';
+        document.getElementById('finderMsg').value = '';
+        document.getElementById('finderPhone').value = '';
+      }
+      fb.classList.remove('hidden');
+    }
+
+    async function reportarFicha() {
+      if (!currentPet) return;
+      const reason = prompt('¿Cuál es el motivo del reporte? (ej. fraude, datos falsos, extorsión)');
+      if (!reason || !reason.trim()) return;
+
+      const fb = document.getElementById('flagFeedback');
+      const { error } = await db.from('pet_flags').insert({
+        pet_id: currentPet.id,
+        reason: reason.trim()
+      });
+
+      if (error) {
+        fb.textContent = 'Error al enviar el reporte.';
+        fb.className = 'msg-feedback msg-err';
+      } else {
+        fb.textContent = 'Reporte recibido. Revisaremos esta ficha.';
+        fb.className = 'msg-feedback msg-ok';
+      }
+      fb.classList.remove('hidden');
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
