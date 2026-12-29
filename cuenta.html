@@ -1,122 +1,188 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi cuenta | UbiPatitas</title>
+<title>UbiPatitas · Mi cuenta</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
   --teal:#16ad9f;
-  --cream:#fbf8ef;
-  --ink:#20252a;
+  --dark:#173d3b;
+  --bg:#f3f7f6;
+  --white:#fff;
+  --muted:#667b79;
+  --border:#dce8e5;
+  --red:#c74747;
 }
 *{box-sizing:border-box}
 body{
   margin:0;
-  background:var(--cream);
-  color:var(--ink);
-  font-family:Arial,sans-serif;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:#243735;
 }
 header{
-  background:var(--teal);
-  color:white;
-  padding:17px 20px;
+  background:white;
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
   display:flex;
   align-items:center;
+  justify-content:space-between;
   gap:12px;
-  box-shadow:0 2px 7px #0002;
-}
-.mark{
-  width:48px;
-  height:48px;
-  flex:0 0 48px;
-  border-radius:10px;
-  background:#fff;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-}
-.mark img{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:contain;
 }
 .brand{
-  font-size:23px;
-  font-weight:700;
-  line-height:1.15;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:21px;
+  font-weight:800;
+  color:var(--dark);
 }
-.subtitle{
-  font-size:14px;
-  opacity:.95;
-  margin-top:3px;
+.brand img{
+  width:42px;
+  height:42px;
+  object-fit:contain;
 }
 main{
-  max-width:440px;
-  margin:35px auto;
-  padding:0 16px;
+  width:min(900px,94%);
+  margin:25px auto 60px;
 }
-.card{
+.panel{
   background:white;
-  border-radius:15px;
-  padding:24px;
-  box-shadow:0 3px 12px #0001;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px;
+  margin-bottom:18px;
+  box-shadow:0 3px 12px #183d3b0a;
 }
-h2{text-align:center;margin-top:0}
-input{
-  width:100%;
-  padding:13px;
-  margin:8px 0;
-  border:1px solid #ddd;
-  border-radius:8px;
-  font-size:16px;
+h1,h2,h3{color:var(--dark)}
+h1{font-size:25px;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 15px}
+h3{font-size:18px;margin:0 0 8px}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:14px}
+label{
+  display:block;
+  font-weight:700;
+  font-size:14px;
+  margin:13px 0 6px;
 }
-button{
+input,select,textarea{
   width:100%;
-  padding:13px;
-  margin-top:12px;
+  padding:12px;
+  border:1px solid #cbdad7;
+  border-radius:9px;
+  background:white;
+  font:inherit;
+  font-size:15px;
+  color:#243735;
+}
+textarea{min-height:85px;resize:vertical}
+button,.button{
+  border:0;
+  border-radius:9px;
+  padding:12px 17px;
   background:var(--teal);
   color:white;
-  border:0;
-  border-radius:8px;
-  font-size:16px;
-  font-weight:bold;
+  font-weight:700;
+  font-size:15px;
   cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+  text-align:center;
 }
+button:hover,.button:hover{filter:brightness(.95)}
 button.secondary{
-  background:#e9f8ef;
-  color:#17694e;
+  background:#e7f2f0;
+  color:var(--dark);
 }
-.links{
-  text-align:center;
-  margin-top:18px;
-  font-size:14px;
+button.danger{
+  background:#f9eaea;
+  color:var(--red);
 }
-a{
-  color:#168f86;
-  cursor:pointer;
-}
-.notice{
+button:disabled{opacity:.55;cursor:wait}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
   margin-top:15px;
+}
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+.tab{
+  background:#e7f2f0;
+  color:var(--dark);
+}
+.tab.active{background:var(--teal);color:white}
+.message{
   padding:12px;
-  border-radius:8px;
-  background:#e9f8ef;
+  border-radius:9px;
+  margin:12px 0;
+  font-size:14px;
+  line-height:1.4;
   display:none;
-  line-height:1.5;
 }
-.error{
-  background:#fff0ed;
-  color:#9b2c20;
+.message.error{display:block;background:#fbeaea;color:#9b3030}
+.message.success{display:block;background:#e7f6ef;color:#236447}
+.message.info{display:block;background:#eaf3f8;color:#315d77}
+.hidden{display:none!important}
+.pet-card{
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:17px;
+  margin:14px 0;
+  background:#fff;
 }
-footer{
-  text-align:center;
-  color:#777;
-  font-size:13px;
-  margin:25px;
+.pet-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+}
+.pet-name{font-size:19px;font-weight:800;color:var(--dark)}
+.pet-photo{
+  width:82px;
+  height:82px;
+  border-radius:12px;
+  object-fit:cover;
+  background:#edf3f2;
+}
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#e8f3f1;
+  color:#28635c;
+  font-size:12px;
+  font-weight:700;
+}
+.pet-data{
+  font-size:14px;
+  line-height:1.6;
+  margin-top:10px;
+  overflow-wrap:anywhere;
+}
+.edit-box{
+  background:#f6faf9;
+  border-radius:10px;
+  padding:15px;
+  margin-top:15px;
+}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:560px){
+  .panel{padding:17px}
+  header{padding:12px}
+  .brand{font-size:18px}
+  .pet-top{flex-direction:column}
+  .pet-photo{width:100px;height:100px}
 }
 </style>
 </head>
@@ -124,216 +190,541 @@ footer{
 <body>
 
 <header>
-  <div class="mark">
-    <img id="brandLogo" alt="Logotipo UbiPatitas">
+  <div class="brand">
+    <img id="brandLogo" alt="UbiPatitas">
+    <span>UbiPatitas</span>
   </div>
-  <div>
-    <div class="brand">UbiPatitas</div>
-    <div class="subtitle">Ficha de Identificación QR</div>
-  </div>
+  <button id="logoutBtn" class="secondary hidden" type="button">Cerrar sesión</button>
 </header>
 
 <main>
-<div class="card">
 
-<h2 id="title">Crear mi cuenta</h2>
+<!-- ACCESO -->
+<section id="authSection" class="panel">
+  <h1>Mi cuenta</h1>
+  <p class="muted">Ingresa para administrar tus mascotas y activar tus placas UbiPatitas.</p>
 
-<form id="registerForm">
-  <input id="regEmail" type="email"
-    placeholder="Correo electrónico" required>
-  <input id="regPassword" type="password"
-    placeholder="Crear contraseña (mínimo 8 caracteres)"
-    minlength="8" required>
-  <button type="submit">Crear cuenta</button>
-</form>
+  <div class="tabs">
+    <button class="tab active" id="loginTab" type="button">Iniciar sesión</button>
+    <button class="tab" id="registerTab" type="button">Crear cuenta</button>
+    <button class="tab" id="recoveryTab" type="button">Recuperar contraseña</button>
+  </div>
 
-<form id="loginForm" hidden>
-  <input id="loginEmail" type="email"
-    placeholder="Correo electrónico" required>
-  <input id="loginPassword" type="password"
-    placeholder="Contraseña" required>
-  <button type="submit">Iniciar sesión</button>
-</form>
+  <div id="authMessage" class="message"></div>
 
-<form id="resetForm" hidden>
-  <input id="resetEmail" type="email"
-    placeholder="Correo electrónico" required>
-  <button type="submit">Enviar enlace de recuperación</button>
-</form>
+  <form id="loginForm">
+    <label for="loginEmail">Correo electrónico</label>
+    <input id="loginEmail" type="email" autocomplete="email" required>
 
-<form id="newPasswordForm" hidden>
-  <input id="newPassword" type="password"
-    placeholder="Nueva contraseña (mínimo 8 caracteres)"
-    minlength="8" required>
-  <button type="submit">Guardar nueva contraseña</button>
-</form>
+    <label for="loginPassword">Contraseña</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
 
-<div id="notice" class="notice" role="status"></div>
+    <div class="actions">
+      <button type="submit">Entrar</button>
+    </div>
+  </form>
 
-<div class="links">
-  <p id="registerLink">
-    ¿Ya tienes cuenta? <a id="showLogin">Inicia sesión</a>
-  </p>
+  <form id="registerForm" class="hidden">
+    <label for="registerEmail">Correo electrónico</label>
+    <input id="registerEmail" type="email" autocomplete="email" required>
 
-  <p id="loginLinks" hidden>
-    <a id="showRegister">Crear cuenta</a> ·
-    <a id="showReset">Olvidé mi contraseña</a>
-  </p>
+    <label for="registerPassword">Crear contraseña</label>
+    <input id="registerPassword" type="password" minlength="6" autocomplete="new-password" required>
 
-  <p id="resetLink" hidden>
-    <a id="backLogin">Volver al inicio de sesión</a>
-  </p>
-</div>
+    <div class="actions">
+      <button type="submit">Crear mi cuenta</button>
+    </div>
+    <p class="small">Te enviaremos un correo para verificar tu dirección.</p>
+  </form>
 
-</div>
+  <form id="recoveryForm" class="hidden">
+    <label for="recoveryEmail">Correo de tu cuenta</label>
+    <input id="recoveryEmail" type="email" autocomplete="email" required>
+
+    <div class="actions">
+      <button type="submit">Enviar enlace de recuperación</button>
+    </div>
+  </form>
+
+  <form id="newPasswordForm" class="hidden">
+    <h2>Crear nueva contraseña</h2>
+    <label for="newPassword">Nueva contraseña</label>
+    <input id="newPassword" type="password" minlength="6" autocomplete="new-password" required>
+    <div class="actions">
+      <button type="submit">Guardar contraseña</button>
+    </div>
+  </form>
+</section>
+
+<!-- PANEL DEL USUARIO -->
+<section id="dashboard" class="hidden">
+  <div class="panel">
+    <h1>Mis mascotas</h1>
+    <p class="muted">Administra las mascotas asociadas a tu cuenta.</p>
+    <div id="userEmail" class="small"></div>
+    <div class="actions">
+      <button id="showActivateBtn" type="button">+ Activar una placa</button>
+      <button id="refreshBtn" class="secondary" type="button">Actualizar lista</button>
+    </div>
+    <div id="dashboardMessage" class="message"></div>
+  </div>
+
+  <section id="activatePanel" class="panel hidden">
+    <h2>Activar una placa QR</h2>
+    <p class="muted">Ingresa los datos de tu placa y la clave secreta que recibiste al comprarla.</p>
+
+    <form id="activateForm">
+      <label for="activationQr">Código QR de la placa</label>
+      <input id="activationQr" type="text" placeholder="Ej. UP-000001" required>
+
+      <label for="activationSecret">Clave secreta de activación</label>
+      <input id="activationSecret" type="password" required>
+
+      <label for="activationName">Nombre de la mascota</label>
+      <input id="activationName" type="text" maxlength="100" required>
+
+      <label for="activationSpecies">Especie</label>
+      <select id="activationSpecies" required>
+        <option value="">Selecciona</option>
+        <option value="Perro">Perro</option>
+        <option value="Gato">Gato</option>
+        <option value="Otro animal">Otro animal</option>
+      </select>
+
+      <div id="otherSpeciesBox" class="hidden">
+        <label for="activationSpeciesDetail">¿Qué animal es?</label>
+        <input id="activationSpeciesDetail" type="text" maxlength="80">
+      </div>
+
+      <div class="actions">
+        <button type="submit">Activar placa</button>
+        <button id="cancelActivateBtn" class="secondary" type="button">Cancelar</button>
+      </div>
+    </form>
+    <div id="activateMessage" class="message"></div>
+  </section>
+
+  <div id="petsList" class="panel">
+    <h2>Mis registros</h2>
+    <p class="muted">Cargando mascotas...</p>
+  </div>
+</section>
+
 </main>
 
-<footer>
-UbiPatitas · Identificación y protección de mascotas
-</footer>
-
 <script>
-(() => {
+const SUPABASE_URL = 'https://gkwtuxdcrfobsnhhboxu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
 
-// Cargar el logotipo original desde index.html
-fetch('index.html')
-  .then(response => {
-    if (!response.ok) throw new Error('No se pudo cargar el logotipo');
-    return response.text();
-  })
-  .then(html => {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const originalLogo = doc.querySelector('.mark img');
-    if (originalLogo) {
-      document.getElementById('brandLogo').src =
-        originalLogo.getAttribute('src');
-    }
-  })
-  .catch(error => console.error('Logotipo:', error));
-
-// Conexión Supabase
-const URL = 'https://gkwtuxdcrfobsnhhboxu.supabase.co';
-const KEY = 'sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
-const db = window.supabase.createClient(URL, KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 
-function message(text,error=false){
-  const box=$('notice');
-  box.textContent=text;
-  box.style.display='block';
-  box.className=error?'notice error':'notice';
+let currentUser = null;
+let pets = [];
+
+function showMessage(id, message, type='info'){
+  const el = $(id);
+  el.textContent = message;
+  el.className = 'message ' + type;
 }
 
-function screen(name){
-  ['registerForm','loginForm','resetForm','newPasswordForm']
-    .forEach(id=>$(id).hidden=true);
-
-  $('registerLink').hidden=true;
-  $('loginLinks').hidden=true;
-  $('resetLink').hidden=true;
-  $('notice').style.display='none';
-
-  const titles={
-    register:'Crear mi cuenta',
-    login:'Bienvenido de nuevo',
-    reset:'Recuperar contraseña',
-    newPassword:'Crear nueva contraseña'
-  };
-
-  $('title').textContent=titles[name];
-  $(name+'Form').hidden=false;
-
-  if(name==='register') $('registerLink').hidden=false;
-  if(name==='login') $('loginLinks').hidden=false;
-  if(name==='reset') $('resetLink').hidden=false;
+function clearMessage(id){
+  const el = $(id);
+  el.textContent = '';
+  el.className = 'message';
 }
 
-$('showLogin').onclick=()=>screen('login');
-$('showRegister').onclick=()=>screen('register');
-$('showReset').onclick=()=>screen('reset');
-$('backLogin').onclick=()=>screen('login');
-
-// Registro
-$('registerForm').onsubmit=async e=>{
-  e.preventDefault();
-
-  const email=$('regEmail').value.trim();
-  const password=$('regPassword').value;
-
-  const {error}=await db.auth.signUp({
-    email,
-    password,
-    options:{
-      emailRedirectTo:location.origin+location.pathname
-    }
+function setAuthTab(tab){
+  ['loginForm','registerForm','recoveryForm','newPasswordForm'].forEach(id=>{
+    $(id).classList.add('hidden');
   });
 
-  if(error) return message(error.message,true);
+  ['loginTab','registerTab','recoveryTab'].forEach(id=>{
+    $(id).classList.remove('active');
+  });
 
-  message('¡Registro enviado! Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
+  if(tab === 'login'){
+    $('loginForm').classList.remove('hidden');
+    $('loginTab').classList.add('active');
+  }
+  if(tab === 'register'){
+    $('registerForm').classList.remove('hidden');
+    $('registerTab').classList.add('active');
+  }
+  if(tab === 'recovery'){
+    $('recoveryForm').classList.remove('hidden');
+    $('recoveryTab').classList.add('active');
+  }
+}
+
+$('loginTab').onclick = ()=>setAuthTab('login');
+$('registerTab').onclick = ()=>setAuthTab('register');
+$('recoveryTab').onclick = ()=>setAuthTab('recovery');
+
+$('activationSpecies').addEventListener('change',()=>{
+  $('otherSpeciesBox').classList.toggle(
+    'hidden',
+    $('activationSpecies').value !== 'Otro animal'
+  );
+});
+
+$('showActivateBtn').onclick = ()=>{
+  $('activatePanel').classList.remove('hidden');
+  $('activatePanel').scrollIntoView({behavior:'smooth'});
 };
 
-// Inicio de sesión
-$('loginForm').onsubmit=async e=>{
-  e.preventDefault();
+$('cancelActivateBtn').onclick = ()=>{
+  $('activatePanel').classList.add('hidden');
+  $('activateForm').reset();
+  clearMessage('activateMessage');
+};
 
-  const {error}=await db.auth.signInWithPassword({
+$('refreshBtn').onclick = loadPets;
+
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearMessage('authMessage');
+
+  const button = $('loginForm').querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  const {data,error} = await db.auth.signInWithPassword({
     email:$('loginEmail').value.trim(),
     password:$('loginPassword').value
   });
 
-  if(error) return message(error.message,true);
+  button.disabled = false;
 
-  message('Sesión iniciada correctamente. El siguiente paso será habilitar tu panel de mascotas.');
-};
+  if(error){
+    showMessage('authMessage',error.message,'error');
+    return;
+  }
 
-// Recuperar contraseña
-$('resetForm').onsubmit=async e=>{
+  if(data.user) await openDashboard(data.user);
+});
+
+$('registerForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  clearMessage('authMessage');
 
-  const {error}=await db.auth.resetPasswordForEmail(
-    $('resetEmail').value.trim(),
-    {
-      redirectTo:location.origin+location.pathname
+  const button = $('registerForm').querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  const {data,error} = await db.auth.signUp({
+    email:$('registerEmail').value.trim(),
+    password:$('registerPassword').value,
+    options:{
+      emailRedirectTo:location.origin + location.pathname
     }
+  });
+
+  button.disabled = false;
+
+  if(error){
+    showMessage('authMessage',error.message,'error');
+    return;
+  }
+
+  if(data.session && data.user){
+    showMessage('authMessage','Cuenta creada correctamente.','success');
+    await openDashboard(data.user);
+  }else{
+    showMessage('authMessage','Te enviamos un correo de verificación. Abre el enlace para confirmar tu cuenta y después inicia sesión.','success');
+    $('registerForm').reset();
+  }
+});
+
+$('recoveryForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearMessage('authMessage');
+
+  const {error} = await db.auth.resetPasswordForEmail(
+    $('recoveryEmail').value.trim(),
+    {redirectTo:location.origin + location.pathname}
   );
 
-  if(error) return message(error.message,true);
+  if(error){
+    showMessage('authMessage',error.message,'error');
+  }else{
+    showMessage('authMessage','Si el correo está registrado, recibirás un enlace para recuperar tu contraseña.','success');
+  }
+});
 
-  message('Si el correo está registrado, recibirás instrucciones para recuperar tu contraseña.');
-};
-
-// Guardar nueva contraseña
-$('newPasswordForm').onsubmit=async e=>{
+$('newPasswordForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  clearMessage('authMessage');
 
-  const {error}=await db.auth.updateUser({
+  const {error} = await db.auth.updateUser({
     password:$('newPassword').value
   });
 
-  if(error) return message(error.message,true);
-
-  message('Contraseña actualizada correctamente. Ya puedes iniciar sesión.');
-  screen('login');
-};
-
-// Detectar recuperación de contraseña
-db.auth.onAuthStateChange((event)=>{
-  if(event==='PASSWORD_RECOVERY'){
-    screen('newPassword');
+  if(error){
+    showMessage('authMessage',error.message,'error');
+  }else{
+    $('newPasswordForm').reset();
+    showMessage('authMessage','Contraseña actualizada correctamente.','success');
+    const {data} = await db.auth.getSession();
+    if(data.session) await openDashboard(data.session.user);
   }
 });
 
-// Detectar sesión existente
-db.auth.getSession().then(({data})=>{
-  if(data.session){
-    message('Ya tienes una sesión iniciada.');
+$('activateForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearMessage('activateMessage');
+
+  const button = $('activateForm').querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  const species = $('activationSpecies').value;
+  const detail = $('activationSpeciesDetail').value.trim();
+
+  if(species === 'Otro animal' && !detail){
+    showMessage('activateMessage','Indica qué tipo de animal es.','error');
+    button.disabled = false;
+    return;
   }
+
+  const {data,error} = await db.rpc('activate_pet_tag',{
+    p_qr_code:$('activationQr').value.trim(),
+    p_activation_secret:$('activationSecret').value,
+    p_name:$('activationName').value.trim(),
+    p_species:species,
+    p_species_detail:species === 'Otro animal' ? detail : null
+  });
+
+  button.disabled = false;
+
+  if(error){
+    showMessage('activateMessage',error.message,'error');
+    return;
+  }
+
+  $('activateForm').reset();
+  $('otherSpeciesBox').classList.add('hidden');
+
+  showMessage('activateMessage','¡Placa activada correctamente! Ya puedes completar la información de tu mascota.','success');
+
+  await loadPets();
 });
 
-})();
-</script>
+async function openDashboard(user){
+  currentUser = user;
 
-</body>
-</html>
+  $('authSection').classList.add('hidden');
+  $('dashboard').classList.remove('hidden');
+  $('logoutBtn').classList.remove('hidden');
+  $('userEmail').textContent = user.email || '';
+
+  await loadPets();
+}
+
+async function loadPets(){
+  if(!currentUser) return;
+
+  $('petsList').replaceChildren();
+
+  const loading = document.createElement('p');
+  loading.className = 'muted';
+  loading.textContent = 'Cargando mascotas...';
+  $('petsList').appendChild(loading);
+
+  const {data,error} = await db
+    .from('pets')
+    .select('id,qr_code,status,photo_url,name,species,species_detail,age_text,marks,home_message,created_at')
+    .eq('owner_id',currentUser.id)
+    .is('deleted_at',null)
+    .order('created_at',{ascending:false});
+
+  $('petsList').replaceChildren();
+
+  const title = document.createElement('h2');
+  title.textContent = 'Mis registros';
+  $('petsList').appendChild(title);
+
+  if(error){
+    const msg = document.createElement('p');
+    msg.className = 'message error';
+    msg.textContent = 'No se pudieron cargar las mascotas: ' + error.message;
+    $('petsList').appendChild(msg);
+    return;
+  }
+
+  pets = data || [];
+
+  if(pets.length === 0){
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = 'Todavía no tienes mascotas registradas. Activa tu primera placa para comenzar.';
+    $('petsList').appendChild(empty);
+    return;
+  }
+
+  pets.forEach(pet=>{
+    $('petsList').appendChild(createPetCard(pet));
+  });
+}
+
+function addText(parent,tag,text,className){
+  const el = document.createElement(tag);
+  el.textContent = text || '';
+  if(className) el.className = className;
+  parent.appendChild(el);
+  return el;
+}
+
+function createPetCard(pet){
+  const card = document.createElement('article');
+  card.className = 'pet-card';
+
+  const top = document.createElement('div');
+  top.className = 'pet-top';
+
+  const info = document.createElement('div');
+  info.style.flex = '1';
+
+  addText(info,'div',pet.name || 'Mascota sin nombre','pet-name');
+  addText(info,'div','Código: ' + (pet.qr_code || 'Sin código'),'small');
+
+  const status = document.createElement('span');
+  status.className = 'status';
+  status.textContent = pet.status || 'Registrada';
+  info.appendChild(status);
+
+  top.appendChild(info);
+
+  if(pet.photo_url){
+    const img = document.createElement('img');
+    img.className = 'pet-photo';
+    img.alt = 'Fotografía de ' + (pet.name || 'mascota');
+    img.src = pet.photo_url;
+    img.onerror = ()=>img.classList.add('hidden');
+    top.appendChild(img);
+  }
+
+  card.appendChild(top);
+
+  const speciesText = pet.species === 'Otro animal'
+    ? 'Otro animal: ' + (pet.species_detail || '')
+    : (pet.species || 'Sin especificar');
+
+  const data = document.createElement('div');
+  data.className = 'pet-data';
+
+  addText(data,'div','Especie: ' + speciesText);
+  if(pet.age_text) addText(data,'div','Edad: ' + pet.age_text);
+  if(pet.marks) addText(data,'div','Características: ' + pet.marks);
+  if(pet.home_message) addText(data,'div','Mensaje: ' + pet.home_message);
+
+  card.appendChild(data);
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  const publicLink = document.createElement('a');
+  publicLink.className = 'button';
+  publicLink.textContent = 'Ver ficha QR';
+  publicLink.href = 'index.html?id=' + encodeURIComponent(pet.qr_code);
+  publicLink.target = '_blank';
+  publicLink.rel = 'noopener';
+  actions.appendChild(publicLink);
+
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.className = 'secondary';
+  editButton.textContent = 'Editar información';
+  actions.appendChild(editButton);
+
+  card.appendChild(actions);
+
+  const editBox = document.createElement('div');
+  editBox.className = 'edit-box hidden';
+
+  addText(editBox,'h3','Editar información');
+
+  const form = document.createElement('form');
+
+  function field(labelText,value,type='text',maxLength=200){
+    const wrapper = document.createElement('div');
+    const label = document.createElement('label');
+    label.textContent = labelText;
+
+    const input = type === 'textarea'
+      ? document.createElement('textarea')
+      : document.createElement('input');
+
+    if(type !== 'textarea') input.type = type;
+    input.value = value || '';
+    input.maxLength = maxLength;
+    wrapper.appendChild(label);
+    wrapper.appendChild(input);
+    form.appendChild(wrapper);
+    return input;
+  }
+
+  const name = field('Nombre',pet.name,'text',100);
+
+  const speciesLabel = document.createElement('label');
+  speciesLabel.textContent = 'Especie';
+  form.appendChild(speciesLabel);
+
+  const species = document.createElement('select');
+  ['Perro','Gato','Otro animal'].forEach(value=>{
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    species.appendChild(option);
+  });
+  species.value = pet.species || 'Perro';
+  form.appendChild(species);
+
+  const detail = field('Detalle de especie (si aplica)',pet.species_detail,'text',80);
+  const age = field('Edad',pet.age_text,'text',80);
+  const marks = field('Características o señas particulares',pet.marks,'textarea',1000);
+  const message = field('Mensaje para quien encuentre a tu mascota',pet.home_message,'textarea',1000);
+  const photo = field('URL pública de fotografía',pet.photo_url,'url',2000);
+
+  const note = document.createElement('p');
+  note.className = 'small';
+  note.textContent = 'Para la fotografía, pega un enlace público de imagen. La carga directa de fotografías se habilitará posteriormente.';
+  form.appendChild(note);
+
+  const saveActions = document.createElement('div');
+  saveActions.className = 'actions';
+
+  const save = document.createElement('button');
+  save.type = 'submit';
+  save.textContent = 'Guardar cambios';
+
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'secondary';
+  cancel.textContent = 'Cancelar';
+
+  saveActions.append(save,cancel);
+  form.appendChild(saveActions);
+  editBox.appendChild(form);
+  card.appendChild(editBox);
+
+  editButton.onclick = ()=>{
+    editBox.classList.toggle('hidden');
+  };
+
+  cancel.onclick = ()=>{
+    editBox.classList.add('hidden');
+  };
+
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    save.disabled = true;
+
+    const selectedSpecies = species.value;
+
+    const changes = {
+      name:name.value.trim(),
+      species:selectedSpecies,
+      species_detail:selectedSpecies === 'Otro animal' ? detail.value.trim() : null,
+      age_text:age.value.trim() || null,
+      marks:marks.value.trim() || null,
+      home_message:message.value.trim() || null,
+      photo_url:photo.value.t
