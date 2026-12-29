@@ -19,7 +19,7 @@
       --border: #e1e7e5;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 440px; }
 
@@ -147,30 +147,48 @@
 
   <script>
     // =================================================================
-    // PEGA AQUÍ TUS DOS LLAVES DE SUPABASE (mantén las comillas)
+    // LLAVES DE SUPABASE (si sigue marcando error de auth, usa la anon key JWT)
     // =================================================================
     const SUPABASE_URL = 'https://gkwtuxdcrfobsnhhboxu.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let db = null;
     let currentPet = null;
 
-    // Lee el parámetro ?id=... de la URL
     const params = new URLSearchParams(window.location.search);
     const petQrParam = params.get('id');
-
-    async function iniciar() {
-      if (!petQrParam) {
-        mostrarPantalla('homeCard');
-        return;
-      }
-      await cargarMascota(petQrParam.trim());
-    }
 
     function mostrarPantalla(id) {
       ['loadingCard', 'homeCard', 'petCard'].forEach(el => {
         document.getElementById(el).classList.toggle('hidden', el !== id);
       });
+    }
+
+    function mostrarError(texto) {
+      mostrarPantalla('homeCard');
+      const msg = document.getElementById('searchMsg');
+      msg.textContent = texto;
+      msg.classList.remove('hidden');
+    }
+
+    async function iniciar() {
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          mostrarError('No se pudo cargar el SDK de Supabase en este dispositivo.');
+          return;
+        }
+
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        if (!petQrParam) {
+          mostrarPantalla('homeCard');
+          return;
+        }
+
+        await cargarMascota(petQrParam.trim());
+      } catch (err) {
+        mostrarError('Error al iniciar la ficha: ' + (err && err.message ? err.message : err));
+      }
     }
 
     function buscarManual() {
@@ -181,17 +199,25 @@
 
     async function cargarMascota(qrCode) {
       mostrarPantalla('loadingCard');
+
+      if (!db) {
+        mostrarError('Cliente de Supabase no inicializado.');
+        return;
+      }
+
       const { data, error } = await db
         .from('pets')
         .select('id, qr_code, status, contact_mode, photo_url, name, species, species_detail, age_text, marks, home_message, reference_zone')
         .eq('qr_code', qrCode)
         .maybeSingle();
 
-      if (error || !data) {
-        mostrarPantalla('homeCard');
-        const msg = document.getElementById('searchMsg');
-        msg.textContent = 'No encontramos una ficha activa con el folio "' + qrCode + '".';
-        msg.classList.remove('hidden');
+      if (error) {
+        mostrarError('Error consultando Supabase: ' + error.message);
+        return;
+      }
+
+      if (!data) {
+        mostrarError('No encontramos una ficha activa con el folio "' + qrCode + '".');
         return;
       }
 
@@ -243,7 +269,7 @@
     }
 
     async function enviarAviso() {
-      if (!currentPet) return;
+      if (!currentPet || !db) return;
       const message = document.getElementById('finderMsg').value.trim();
       const phone = document.getElementById('finderPhone').value.trim();
       const fb = document.getElementById('sightingFeedback');
@@ -262,7 +288,7 @@
       });
 
       if (error) {
-        fb.textContent = 'No se pudo enviar el aviso. Verifica que la ficha siga en modo Perdido.';
+        fb.textContent = 'No se pudo enviar el aviso: ' + error.message;
         fb.className = 'msg-feedback msg-err';
       } else {
         fb.textContent = '¡Gracias! Tu aviso fue enviado de forma segura al dueño.';
@@ -272,29 +298,3 @@
       }
       fb.classList.remove('hidden');
     }
-
-    async function reportarFicha() {
-      if (!currentPet) return;
-      const reason = prompt('¿Cuál es el motivo del reporte? (ej. fraude, datos falsos, extorsión)');
-      if (!reason || !reason.trim()) return;
-
-      const fb = document.getElementById('flagFeedback');
-      const { error } = await db.from('pet_flags').insert({
-        pet_id: currentPet.id,
-        reason: reason.trim()
-      });
-
-      if (error) {
-        fb.textContent = 'Error al enviar el reporte.';
-        fb.className = 'msg-feedback msg-err';
-      } else {
-        fb.textContent = 'Reporte recibido. Revisaremos esta ficha.';
-        fb.className = 'msg-feedback msg-ok';
-      }
-      fb.classList.remove('hidden');
-    }
-
-    iniciar();
-  </script>
-</body>
-</html>
