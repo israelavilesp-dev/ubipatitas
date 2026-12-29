@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UbiPatitas | Mi cuenta</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--teal:#16ad9f;--dark:#173d3b;--bg:#f3f7f6;--muted:#667b79;--border:#dce8e5}
 *{box-sizing:border-box}
@@ -145,6 +145,7 @@ button:disabled{opacity:.5;cursor:wait}
 <script>
 const SUPABASE_URL='https://gkwtuxdcrfobsnhhboxu.supabase.co';
 const SUPABASE_KEY='sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let currentUser=null;
@@ -163,6 +164,7 @@ function showTab(name){
   $(name+'Form').classList.remove('hidden');
   $('tab'+name[0].toUpperCase()+name.slice(1)).classList.add('active');
 }
+
 $('tabLogin').onclick=()=>showTab('login');
 $('tabRegister').onclick=()=>showTab('register');
 $('tabReset').onclick=()=>showTab('reset');
@@ -181,12 +183,19 @@ $('loginForm').addEventListener('submit',async e=>{
   clearMessage('authMsg');
   const btn=$('loginForm').querySelector('button');
   btn.disabled=true;
+
   const {data,error}=await db.auth.signInWithPassword({
     email:$('loginEmail').value.trim(),
     password:$('loginPass').value
   });
+
   btn.disabled=false;
-  if(error){message('authMsg',error.message,'error');return;}
+
+  if(error){
+    message('authMsg',error.message,'error');
+    return;
+  }
+
   if(data.user)await openDashboard(data.user);
 });
 
@@ -195,13 +204,20 @@ $('registerForm').addEventListener('submit',async e=>{
   clearMessage('authMsg');
   const btn=$('registerForm').querySelector('button');
   btn.disabled=true;
+
   const {data,error}=await db.auth.signUp({
     email:$('regEmail').value.trim(),
     password:$('regPass').value,
     options:{emailRedirectTo:location.origin+location.pathname}
   });
+
   btn.disabled=false;
-  if(error){message('authMsg',error.message,'error');return;}
+
+  if(error){
+    message('authMsg',error.message,'error');
+    return;
+  }
+
   if(data.session&&data.user){
     await openDashboard(data.user);
   }else{
@@ -212,19 +228,28 @@ $('registerForm').addEventListener('submit',async e=>{
 
 $('resetForm').addEventListener('submit',async e=>{
   e.preventDefault();
+
   const {error}=await db.auth.resetPasswordForEmail(
     $('resetEmail').value.trim(),
     {redirectTo:location.origin+location.pathname}
   );
+
   if(error)message('authMsg',error.message,'error');
   else message('authMsg','Si el correo está registrado, recibirás un enlace de recuperación.','success');
 });
 
 $('newPassForm').addEventListener('submit',async e=>{
   e.preventDefault();
+
   const {error}=await db.auth.updateUser({password:$('newPass').value});
-  if(error){message('authMsg',error.message,'error');return;}
+
+  if(error){
+    message('authMsg',error.message,'error');
+    return;
+  }
+
   message('authMsg','Contraseña actualizada correctamente.','success');
+
   const {data}=await db.auth.getSession();
   if(data.session)await openDashboard(data.session.user);
 });
@@ -233,27 +258,34 @@ $('showActivate').onclick=()=>{
   $('activatePanel').classList.remove('hidden');
   $('activatePanel').scrollIntoView({behavior:'smooth'});
 };
+
 $('cancelActivate').onclick=()=>{
   $('activatePanel').classList.add('hidden');
   $('activateForm').reset();
   clearMessage('activateMsg');
 };
+
 $('species').onchange=()=>{
   $('detailWrap').classList.toggle('hidden',$('species').value!=='Otro animal');
 };
+
 $('refresh').onclick=loadPets;
 
 $('activateForm').addEventListener('submit',async e=>{
   e.preventDefault();
   clearMessage('activateMsg');
+
   const btn=$('activateForm').querySelector('button[type="submit"]');
   const species=$('species').value;
   const detail=$('speciesDetail').value.trim();
+
   if(species==='Otro animal'&&!detail){
     message('activateMsg','Indica qué tipo de animal es.','error');
     return;
   }
+
   btn.disabled=true;
+
   const {error}=await db.rpc('activate_pet_tag',{
     p_qr_code:$('qr').value.trim(),
     p_activation_secret:$('secret').value,
@@ -261,8 +293,14 @@ $('activateForm').addEventListener('submit',async e=>{
     p_species:species,
     p_species_detail:species==='Otro animal'?detail:null
   });
+
   btn.disabled=false;
-  if(error){message('activateMsg',error.message,'error');return;}
+
+  if(error){
+    message('activateMsg',error.message,'error');
+    return;
+  }
+
   $('activateForm').reset();
   $('detailWrap').classList.add('hidden');
   message('activateMsg','¡Placa activada! Ahora puedes completar la información.','success');
@@ -271,7 +309,9 @@ $('activateForm').addEventListener('submit',async e=>{
 
 async function loadPets(){
   if(!currentUser)return;
+
   $('pets').replaceChildren();
+
   const heading=document.createElement('h2');
   heading.textContent='Mis registros';
   $('pets').append(heading);
@@ -286,6 +326,7 @@ async function loadPets(){
     message('dashMsg','No se pudieron cargar las mascotas: '+error.message,'error');
     return;
   }
+
   if(!data||data.length===0){
     const p=document.createElement('p');
     p.className='muted';
@@ -293,6 +334,7 @@ async function loadPets(){
     $('pets').append(p);
     return;
   }
+
   data.forEach(pet=>$('pets').append(createPetCard(pet)));
 }
 
@@ -302,6 +344,7 @@ function createPetCard(pet){
 
   const head=document.createElement('div');
   head.className='pethead';
+
   const info=document.createElement('div');
   info.style.flex='1';
 
@@ -319,6 +362,7 @@ function createPetCard(pet){
   status.className='small';
   status.textContent='Estado: '+(pet.status||'Registrada');
   info.append(status);
+
   head.append(info);
 
   if(pet.photo_url){
@@ -329,6 +373,7 @@ function createPetCard(pet){
     img.onerror=()=>img.remove();
     head.append(img);
   }
+
   card.append(head);
 
   const details=document.createElement('div');
@@ -341,6 +386,7 @@ function createPetCard(pet){
 
   const actions=document.createElement('div');
   actions.className='actions';
+
   const link=document.createElement('a');
   link.className='btn';
   link.textContent='Ver ficha QR';
@@ -358,30 +404,37 @@ function createPetCard(pet){
 
   const box=document.createElement('div');
   box.className='edit hidden';
+
   const form=document.createElement('form');
 
   function field(labelText,value,type='text'){
     const label=document.createElement('label');
     label.textContent=labelText;
     form.append(label);
+
     const input=type==='textarea'?document.createElement('textarea'):document.createElement('input');
     if(type!=='textarea')input.type=type;
     input.value=value||'';
     form.append(input);
+
     return input;
   }
 
   const nameInput=field('Nombre',pet.name);
+
   const speciesLabel=document.createElement('label');
   speciesLabel.textContent='Especie';
   form.append(speciesLabel);
+
   const speciesSelect=document.createElement('select');
+
   ['Perro','Gato','Otro animal'].forEach(v=>{
     const option=document.createElement('option');
     option.value=v;
     option.textContent=v;
     speciesSelect.append(option);
   });
+
   speciesSelect.value=pet.species||'Perro';
   form.append(speciesSelect);
 
@@ -399,14 +452,17 @@ function createPetCard(pet){
   const save=document.createElement('button');
   save.type='submit';
   save.textContent='Guardar cambios';
+
   const cancel=document.createElement('button');
   cancel.type='button';
   cancel.className='secondary';
   cancel.textContent='Cancelar';
+
   const saveActions=document.createElement('div');
   saveActions.className='actions';
   saveActions.append(save,cancel);
   form.append(saveActions);
+
   box.append(form);
   card.append(box);
 
@@ -415,16 +471,21 @@ function createPetCard(pet){
 
   form.addEventListener('submit',async e=>{
     e.preventDefault();
+
     const selected=speciesSelect.value;
+
     if(!nameInput.value.trim()){
       alert('Escribe el nombre de tu mascota.');
       return;
     }
+
     if(selected==='Otro animal'&&!detailInput.value.trim()){
       alert('Indica qué tipo de animal es.');
       return;
     }
+
     save.disabled=true;
+
     const {error}=await db.from('pets').update({
       name:nameInput.value.trim(),
       species:selected,
@@ -434,20 +495,29 @@ function createPetCard(pet){
       home_message:homeInput.value.trim()||null,
       photo_url:photoInput.value.trim()||null
     }).eq('id',pet.id).eq('owner_id',currentUser.id);
+
     save.disabled=false;
+
     if(error){
       alert('No se pudieron guardar los cambios: '+error.message);
       return;
     }
+
     await loadPets();
     message('dashMsg','Información actualizada correctamente.','success');
   });
+
   return card;
 }
 
 $('logout').onclick=async()=>{
   const {error}=await db.auth.signOut();
-  if(error){message('dashMsg',error.message,'error');return;}
+
+  if(error){
+    message('dashMsg',error.message,'error');
+    return;
+  }
+
   currentUser=null;
   $('dashboard').classList.add('hidden');
   $('auth').classList.remove('hidden');
@@ -467,15 +537,25 @@ db.auth.onAuthStateChange((event,session)=>{
   }
 });
 
-// Recupera el logo original de index.html. No modifica esa página.
-fetch('index.html')
-.then(response=>response.text())
-.then(html=>{
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const logo=doc.querySelector('.mark img');
-  if(logo)$('brandLogo').src=logo.getAttribute('src');
-})
-.catch(error=>console.error('No se pudo cargar el logo:',error));
+// Recupera el logotipo original desde index.html.
+(async()=>{
+  try{
+    const response=await fetch('./index.html');
+    if(!response.ok)throw new Error('No se pudo abrir index.html');
+
+    const html=await response.text();
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    const logo=doc.querySelector('.mark img');
+
+    if(logo){
+      $('brandLogo').src=logo.getAttribute('src');
+    }else{
+      console.error('No se encontró el logotipo en index.html');
+    }
+  }catch(error){
+    console.error('No se pudo cargar el logotipo:',error);
+  }
+})();
 
 // Recupera una sesión que ya estuviera iniciada.
 (async()=>{
