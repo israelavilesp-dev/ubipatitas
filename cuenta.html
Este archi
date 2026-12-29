@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta | UbiPatitas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--teal:#16ad9f;--cream:#fbf8ef;--ink:#20252a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--teal);color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:6px 0 0}
+main{max-width:440px;margin:35px auto;padding:0 16px}
+.card{background:white;border-radius:15px;padding:24px;box-shadow:0 3px 12px #0001}
+h2{text-align:center;margin-top:0}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;margin-top:12px;background:var(--teal);color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+button.secondary{background:#e9f8ef;color:#17694e}
+.links{text-align:center;margin-top:18px;font-size:14px}
+a{color:#168f86;cursor:pointer}
+.notice{margin-top:15px;padding:12px;border-radius:8px;background:#e9f8ef;display:none;line-height:1.5}
+.error{background:#fff0ed;color:#9b2c20}
+footer{text-align:center;color:#777;font-size:13px;margin:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🐾 UbiPatitas</h1>
+<p>Tu familia, siempre cerca de tus mascotas.</p>
+</header>
+<main>
+<div class="card">
+<h2 id="title">Crear mi cuenta</h2>
+
+<form id="registerForm">
+<input id="regEmail" type="email" placeholder="Correo electrónico" required>
+<input id="regPassword" type="password" placeholder="Crear contraseña (mínimo 8 caracteres)" minlength="8" required>
+<button type="submit">Crear cuenta</button>
+</form>
+
+<form id="loginForm" hidden>
+<input id="loginEmail" type="email" placeholder="Correo electrónico" required>
+<input id="loginPassword" type="password" placeholder="Contraseña" required>
+<button type="submit">Iniciar sesión</button>
+</form>
+
+<form id="resetForm" hidden>
+<input id="resetEmail" type="email" placeholder="Correo electrónico" required>
+<button type="submit">Enviar enlace de recuperación</button>
+</form>
+
+<form id="newPasswordForm" hidden>
+<input id="newPassword" type="password" placeholder="Nueva contraseña (mínimo 8 caracteres)" minlength="8" required>
+<button type="submit">Guardar nueva contraseña</button>
+</form>
+
+<div id="notice" class="notice" role="status"></div>
+
+<div class="links">
+<p id="registerLink">¿Ya tienes cuenta? <a id="showLogin">Inicia sesión</a></p>
+<p id="loginLinks" hidden>
+<a id="showRegister">Crear cuenta</a> ·
+<a id="showReset">Olvidé mi contraseña</a>
+</p>
+<p id="resetLink" hidden><a id="backLogin">Volver al inicio de sesión</a></p>
+</div>
+</div>
+</main>
+<footer>UbiPatitas · Identificación y protección de mascotas</footer>
+
+<script>
+(() => {
+const URL = 'https://gkwtuxdcrfobsnhhboxu.supabase.co';
+const KEY = 'sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
+const db = window.supabase.createClient(URL, KEY);
+const $ = id => document.getElementById(id);
+
+function message(text,error=false){
+const box=$('notice');
+box.textContent=text;
+box.style.display='block';
+box.className=error?'notice error':'notice';
+}
+
+function screen(name){
+['registerForm','loginForm','resetForm','newPasswordForm'].forEach(id=>$(id).hidden=true);
+$('registerLink').hidden=true;
+$('loginLinks').hidden=true;
+$('resetLink').hidden=true;
+$('notice').style.display='none';
+
+const titles={
+register:'Crear mi cuenta',
+login:'Bienvenido de nuevo',
+reset:'Recuperar contraseña',
+newPassword:'Crear nueva contraseña'
+};
+$('title').textContent=titles[name];
+$(name+'Form').hidden=false;
+
+if(name==='register') $('registerLink').hidden=false;
+if(name==='login') $('loginLinks').hidden=false;
+if(name==='reset') $('resetLink').hidden=false;
+}
+
+$('showLogin').onclick=()=>screen('login');
+$('showRegister').onclick=()=>screen('register');
+$('showReset').onclick=()=>screen('reset');
+$('backLogin').onclick=()=>screen('login');
+
+$('registerForm').onsubmit=async e=>{
+e.preventDefault();
+const email=$('regEmail').value.trim();
+const password=$('regPassword').value;
+const {error}=await db.auth.signUp({
+email,password,
+options:{emailRedirectTo:location.origin+location.pathname}
+});
+if(error) return message(error.message,true);
+message('¡Registro enviado! Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
+};
+
+$('loginForm').onsubmit=async e=>{
+e.preventDefault();
+const {data,error}=await db.auth.signInWithPassword({
+email:$('loginEmail').value.trim(),
+password:$('loginPassword').value
+});
+if(error) return message(error.message,true);
+message('Sesión iniciada correctamente. El siguiente paso será habilitar tu panel de mascotas.');
+};
+
+$('resetForm').onsubmit=async e=>{
+e.preventDefault();
+const {error}=await db.auth.resetPasswordForEmail(
+$('resetEmail').value.trim(),
+{redirectTo:location.origin+location.pathname}
+);
+if(error) return message(error.message,true);
+message('Si el correo está registrado, recibirás instrucciones para recuperar tu contraseña.');
+};
+
+$('newPasswordForm').onsubmit=async e=>{
+e.preventDefault();
+const {error}=await db.auth.updateUser({
+password:$('newPassword').value
+});
+if(error) return message(error.message,true);
+message('Contraseña actualizada correctamente. Ya puedes iniciar sesión.');
+screen('login');
+};
+
+db.auth.onAuthStateChange((event)=>{
+if(event==='PASSWORD_RECOVERY'){
+screen('newPassword');
+}
+});
+
+db.auth.getSession().then(({data})=>{
+if(data.session) message('Ya tienes una sesión iniciada.');
+});
+
+})();
+</script>
+</body>
+</html>
