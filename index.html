@@ -298,3 +298,29 @@
       }
       fb.classList.remove('hidden');
     }
+
+    async function reportarFicha() {
+      if (!currentPet || !db) return;
+      const reason = prompt('¿Cuál es el motivo del reporte? (ej. fraude, datos falsos, extorsión)');
+      if (!reason || !reason.trim()) return;
+
+      const fb = document.getElementById('flagFeedback');
+      const { error } = await db.from('pet_flags').insert({
+        pet_id: currentPet.id,
+        reason: reason.trim()
+      });
+
+      if (error) {
+        fb.textContent = 'Error al enviar el reporte: ' + error.message;
+        fb.className = 'msg-feedback msg-err';
+      } else {
+        fb.textContent = 'Reporte recibido. Revisaremos esta ficha.';
+        fb.className = 'msg-feedback msg-ok';
+      }
+      fb.classList.remove('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', iniciar);
+  </script>
+</body>
+</html>
