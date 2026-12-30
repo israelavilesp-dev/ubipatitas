@@ -149,7 +149,14 @@ const SUPABASE_KEY='sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let currentUser=null;
-let recoveryInProgress=false;
+let recoveryInProgress=location.hash.includes('type=recovery');
+
+if(recoveryInProgress){
+  $('auth').classList.remove('hidden');
+  $('dashboard').classList.add('hidden');
+  ['loginForm','registerForm','resetForm'].forEach(id=>$(id).classList.add('hidden'));
+  $('newPassForm').classList.remove('hidden');
+}
 function message(id,text,type='info'){
   $(id).textContent=text;
   $(id).className='message '+type;
