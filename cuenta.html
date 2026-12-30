@@ -533,7 +533,7 @@ db.auth.onAuthStateChange((event,session)=>{
     $('dashboard').classList.add('hidden');
     ['loginForm','registerForm','resetForm'].forEach(id=>$(id).classList.add('hidden'));
     $('newPassForm').classList.remove('hidden');
-  }else if(event==='SIGNED_IN'&&session){
+  }else if(event==='SIGNED_IN'&&session&&!recoveryInProgress){
     setTimeout(()=>openDashboard(session.user),0);
   }
 });
@@ -561,7 +561,7 @@ db.auth.onAuthStateChange((event,session)=>{
 // Recupera una sesión que ya estuviera iniciada.
 (async()=>{
   const {data,error}=await db.auth.getSession();
-  if(!error&&data.session)await openDashboard(data.session.user);
+  if(!error&&data.session&&!recoveryInProgress)await openDashboard(data.session.user);
 })();
 </script>
 </body>
