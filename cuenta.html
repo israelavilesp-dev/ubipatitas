@@ -82,10 +82,19 @@ button:disabled{opacity:.5;cursor:wait}
   </form>
 
   <form id="resetForm" class="hidden">
-    <label>Correo de tu cuenta</label>
-    <input id="resetEmail" type="email" required>
-    <div class="actions"><button type="submit">Enviar enlace</button></div>
-  </form>
+  <label>Correo de tu cuenta</label>
+  <input id="resetEmail" type="email" autocomplete="email" required>
+  <div class="actions"><button type="submit">Enviar código</button></div>
+  <p class="small">Te enviaremos un código de 8 dígitos. Escríbelo aquí para crear una contraseña nueva.</p>
+</form>
+
+<form id="verifyRecoveryForm" class="hidden">
+  <label>Correo de tu cuenta</label>
+  <input id="recoveryEmail" type="email" autocomplete="email" required>
+  <label>Código de 8 dígitos</label>
+  <input id="recoveryCode" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="8" maxlength="8" pattern="[0-9]{8}" required>
+  <div class="actions"><button type="submit">Verificar código</button></div>
+</form>
 
   <form id="newPassForm" class="hidden">
     <h2>Nueva contraseña</h2>
@@ -149,14 +158,12 @@ const SUPABASE_KEY='sb_publishable_v_M_aRLHWWQCSn5c4w8_Rw_b7x8RUnw';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let currentUser=null;
-let recoveryInProgress=location.hash.includes('type=recovery');
+let recoveryInProgress=false;
 
 if(recoveryInProgress){
   $('auth').classList.remove('hidden');
   $('dashboard').classList.add('hidden');
-  ['loginForm','registerForm','resetForm'].forEach(id=>$(id).classList.add('hidden'));
-  $('newPassForm').classList.remove('hidden');
-}
+  ['loginForm','registerForm','resetForm','verifyRecoveryForm','newPassForm'].forEach(id=>$(id).classList.add('hidden'));
 function message(id,text,type='info'){
   $(id).textContent=text;
   $(id).className='message '+type;
@@ -235,14 +242,53 @@ $('registerForm').addEventListener('submit',async e=>{
 
 $('resetForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  clearMessage('authMsg');
 
-  const {error}=await db.auth.resetPasswordForEmail(
-    $('resetEmail').value.trim(),
-    {redirectTo:location.origin+location.pathname}
-  );
+  const email=$('resetEmail').value.trim();
+  const btn=$('resetForm').querySelector('button');
+  btn.disabled=true;
 
-  if(error)message('authMsg',error.message,'error');
-  else message('authMsg','Si el correo está registrado, recibirás un enlace de recuperación.','success');
+  const {error}=await db.auth.resetPasswordForEmail(email);
+
+  btn.disabled=false;
+
+  if(error){
+    message('authMsg',error.message,'error');
+    return;
+  }
+
+  $('recoveryEmail').value=email;
+  $('resetForm').classList.add('hidden');
+  $('verifyRecoveryForm').classList.remove('hidden');
+  message('authMsg','Si el correo está registrado, recibirás un código de 8 dígitos. Revisa tu bandeja de entrada.','success');
+});
+
+$('verifyRecoveryForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearMessage('authMsg');
+
+  const btn=$('verifyRecoveryForm').querySelector('button');
+  btn.disabled=true;
+  recoveryInProgress=true;
+
+  const {error}=await db.auth.verifyOtp({
+    email:$('recoveryEmail').value.trim(),
+    token:$('recoveryCode').value.trim(),
+    type:'recovery'
+  });
+
+  btn.disabled=false;
+
+  if(error){
+    recoveryInProgress=false;
+    message('authMsg','No se pudo verificar el código: '+error.message,'error');
+    return;
+  }
+
+  $('verifyRecoveryForm').classList.add('hidden');
+  $('newPassForm').classList.remove('hidden');
+  $('newPass').focus();
+  message('authMsg','Código verificado. Ahora escribe tu nueva contraseña.','success');
 });
 
 $('newPassForm').addEventListener('submit',async e=>{
