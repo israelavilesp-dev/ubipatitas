@@ -528,6 +528,7 @@ $('logout').onclick=async()=>{
 
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
+    recoveryInProgress=true;
     $('auth').classList.remove('hidden');
     $('dashboard').classList.add('hidden');
     ['loginForm','registerForm','resetForm'].forEach(id=>$(id).classList.add('hidden'));
